@@ -1,92 +1,208 @@
-<!doctype html><html dir="rtl" lang="ar"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>اختبارات التفسير</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<style>
-:root {
-  --bg: #edf2f5;
-  --surface: #ffffff;
-  --ink: #15212b;
-  --muted: #566877;
-  --line: #d3dde4;
-  --accent: #0b6b6b;
-  --accent-ink: #ffffff;
-  --accent-soft: #dcefee;
-  --font-display: "Amiri", "Traditional Arabic", "Times New Roman", serif;
-  --font-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e171d;
-    --surface: #17242d;
-    --ink: #e5edf2;
-    --muted: #92a5b3;
-    --line: #2a3b47;
-    --accent: #4fc3b8;
-    --accent-ink: #072a28;
-    --accent-soft: #163a3a;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0e171d;
-  --surface: #17242d;
-  --ink: #e5edf2;
-  --muted: #92a5b3;
-  --line: #2a3b47;
-  --accent: #4fc3b8;
-  --accent-ink: #072a28;
-  --accent-soft: #163a3a;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-body);
-  direction: rtl;
-  padding-block: 24px 40px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  line-height: 1.7;
-  font-size: 16px;
-}
-main { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-h1 { font-family: var(--font-display); font-size: 2rem; line-height: 1.3; margin: 0; text-wrap: balance; }
-.sub { margin: 0; color: var(--muted); font-size: .9rem; direction: ltr; text-align: right; }
-.sets { display: flex; flex-direction: column; gap: 14px; }
-.set {
-  display: flex; flex-direction: column; gap: 8px; text-decoration: none;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
-  border-radius: 14px; padding: 18px 20px;
-}
-.set:hover { border-color: var(--accent); }
-.set:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.set h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.5; margin: 0; }
-.set p { margin: 0; color: var(--muted); font-size: .9rem; direction: ltr; text-align: right; }
-.meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .85rem; }
-.meta b { color: var(--accent); font-weight: 600; }
-.num { font-variant-numeric: tabular-nums; }
-.go { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 12px; font-weight: 600; font-size: .85rem; }
-</style>
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        font:
+          14px -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: #fff;
+        color: #000;
+      }
+      img {
+        max-width: 100%;
+      }
+      [hidden]:not([hidden="until-found" i]) {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <title>اختبارات التفسير</title>
+    <meta name="claude:viewport-fit-sides" content="cover" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #edf2f5;
+        --surface: #ffffff;
+        --ink: #15212b;
+        --muted: #566877;
+        --line: #d3dde4;
+        --accent: #0b6b6b;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefee;
+        --font-display: "Amiri", "Traditional Arabic", "Times New Roman", serif;
+        --font-body:
+          "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e171d;
+          --surface: #17242d;
+          --ink: #e5edf2;
+          --muted: #92a5b3;
+          --line: #2a3b47;
+          --accent: #4fc3b8;
+          --accent-ink: #072a28;
+          --accent-soft: #163a3a;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0e171d;
+        --surface: #17242d;
+        --ink: #e5edf2;
+        --muted: #92a5b3;
+        --line: #2a3b47;
+        --accent: #4fc3b8;
+        --accent-ink: #072a28;
+        --accent-soft: #163a3a;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-body);
+        direction: rtl;
+        padding-block: 24px 40px;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+        line-height: 1.7;
+        font-size: 16px;
+      }
+      main {
+        max-width: 680px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      h1 {
+        font-family: var(--font-display);
+        font-size: 2rem;
+        line-height: 1.3;
+        margin: 0;
+        text-wrap: balance;
+      }
+      .sub {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        direction: ltr;
+        text-align: right;
+      }
+      .sets {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .set {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        text-decoration: none;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .set:hover {
+        border-color: var(--accent);
+      }
+      .set:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .set h2 {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.5;
+        margin: 0;
+      }
+      .set p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        direction: ltr;
+        text-align: right;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .meta b {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .go {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-radius: 999px;
+        padding: 2px 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+    </style>
 
-<main>
-  <header>
-    <h1>اختبارات التفسير</h1>
-    <p class="sub" lang="id">Pilih kumpulan soal untuk mulai mengerjakan</p>
-  </header>
-  <nav class="sets" aria-label="قائمة الاختبارات">
-    <a class="set" href="tafsir-naba-infithar.html">
-      <div class="meta"><span>سورة <b>النبأ – الانفطار</b></span><span class="go">٥٠ سؤالًا</span></div>
-      <h2>اختبار تفسير جزء عمّ</h2>
-      <p lang="id">50 soal pilihan ganda tafsir Surat An-Naba sampai Al-Infithar</p>
-    </a>
-    <a class="set" href="اختبار%20التفسير%20(1).html">
-      <div class="meta"><span>سورة <b>النبأ – المائدة</b></span><span class="go">٨٢ سؤالًا</span></div>
-      <h2>اختبار التفسير الشامل</h2>
-      <p lang="id">82 soal: An-Naba sampai Al-Infithar, Al-Hujurat 6–10, Ali Imran 110–112, Al-Ma’idah 27–31 dan 72–76</p>
-    </a>
-  </nav>
-</main>
-
-</body></html>
+    <main>
+      <header>
+        <h1>اختبارات التفسير</h1>
+        <p class="sub" lang="id">Pilih kumpulan soal untuk mulai mengerjakan</p>
+      </header>
+      <nav class="sets" aria-label="قائمة الاختبارات">
+        <a class="set" href="tafsir-naba-infithar.html">
+          <div class="meta">
+            <span>سورة <b>النبأ – الانفطار</b></span
+            ><span class="go">٥٠ سؤالًا</span>
+          </div>
+          <h2>اختبار تفسير جزء عمّ</h2>
+          <p lang="id">
+            50 soal pilihan ganda tafsir Surat An-Naba sampai Al-Infithar
+          </p>
+        </a>
+        <a class="set" href="اختبار%20التفسير%20(1).html">
+          <div class="meta">
+            <span>سورة <b>النبأ – المائدة</b></span
+            ><span class="go">٨٢ سؤالًا</span>
+          </div>
+          <h2>اختبار التفسير الشامل</h2>
+          <p lang="id">
+            82 soal: An-Naba sampai Al-Infithar, Al-Hujurat 6–10, Ali Imran
+            110–112, Al-Ma’idah 27–31 dan 72–76
+          </p>
+        </a>
+      </nav>
+    </main>
+  </body>
+</html>
