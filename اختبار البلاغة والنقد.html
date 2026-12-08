@@ -1,0 +1,500 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>اختبار البلاغة والنقد</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered column; a slim sticky progress header, one question card at a time, a result page with per-unit bars. */
+:root{
+  --bg:#F3F6F3;
+  --card:#FFFFFF;
+  --ink:#14231E;
+  --muted:#56675F;
+  --line:#D3DDD7;
+  --accent:#0E6A55;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#DCEEE7;
+  --ok:#1B7A4A;
+  --ok-bg:#E1F3E8;
+  --bad:#B1352C;
+  --bad-bg:#FBE6E3;
+  --font-display:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif;
+  --font-ui:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1815;--card:#15221E;--ink:#E7EFEB;--muted:#93A79F;--line:#29403A;
+    --accent:#4FC4A2;--accent-ink:#06211A;--accent-soft:#1B3A32;
+    --ok:#5BCB8A;--ok-bg:#173526;--bad:#FF8C80;--bad-bg:#3B1E1B;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1815;--card:#15221E;--ink:#E7EFEB;--muted:#93A79F;--line:#29403A;
+  --accent:#4FC4A2;--accent-ink:#06211A;--accent-soft:#1B3A32;
+  --ok:#5BCB8A;--ok-bg:#173526;--bad:#FF8C80;--bad-bg:#3B1E1B;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.6;
+  direction:rtl;
+  padding-block:0 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;min-width:0}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:12px 10px}
+.top-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none;width:28px;height:28px;color:var(--accent)}
+.brand b{font-family:var(--font-display);font-size:1.25rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tally{font-size:.85rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tally strong{color:var(--ink);font-weight:600}
+.bar{height:5px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .3s ease}
+
+/* map */
+details.map{margin-top:6px}
+details.map summary{list-style:none;cursor:pointer;font-size:.85rem;color:var(--muted);padding:6px 0;display:inline-block}
+details.map summary::-webkit-details-marker{display:none}
+details.map summary::after{content:" ▾"}
+details.map[open] summary::after{content:" ▴"}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;padding:6px 0 10px}
+.dot{aspect-ratio:1;min-width:0;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-size:.78rem;font-variant-numeric:tabular-nums;padding:0;line-height:1;color:var(--muted)}
+.dot.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.dot.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.dot.cur{outline:2.5px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:600}
+
+/* card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-top:10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{font-size:.8rem;background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:999px;font-weight:500}
+.num{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{font-family:var(--font-display);font-size:1.55rem;line-height:2;margin:0 0 18px;text-wrap:balance;font-weight:400}
+.opts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:right;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:54px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.9rem;font-weight:600;color:var(--muted);margin-top:2px}
+.opt .t{font-family:var(--font-display);font-size:1.25rem;line-height:1.85;min-width:0;overflow-wrap:anywhere}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.opt.dim{opacity:.55}
+
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;border:1.5px solid var(--line)}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb h3{margin:0 0 4px;font-size:1rem;font-weight:600}
+.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:0;font-family:var(--font-display);font-size:1.15rem;line-height:1.95}
+.fb small{display:block;margin-top:8px;color:var(--muted);font-size:.8rem}
+
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 18px;font-weight:500;display:inline-flex;flex-direction:column;align-items:center;line-height:1.3;min-width:104px}
+.btn small{font-size:.7rem;color:var(--muted);font-weight:400}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.main small{color:inherit;opacity:.85}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:hover:not(:disabled){filter:brightness(.97)}
+
+/* start + result */
+.hero{padding:34px 4px 8px;text-align:right}
+.hero h1{font-family:var(--font-display);font-size:2.6rem;line-height:1.35;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.hero .sub{color:var(--muted);margin:0 0 20px;max-width:46ch}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
+.facts b{display:block;font-size:1.7rem;font-family:var(--font-display);color:var(--accent);line-height:1.2;font-variant-numeric:tabular-nums}
+.facts span{font-size:.82rem;color:var(--muted)}
+.src{font-size:.85rem;color:var(--muted);margin:18px 0 0;line-height:1.8}
+.id{font-size:.85rem;color:var(--muted);margin:2px 0 0;direction:ltr;text-align:right}
+
+.score{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%), var(--line) 0);display:grid;place-items:center;flex:none}
+.ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-family:var(--font-display);font-size:2.2rem;font-variant-numeric:tabular-nums}
+.ring span{font-size:.8rem;color:var(--muted)}
+.verdict h2{font-family:var(--font-display);font-size:1.9rem;margin:0;line-height:1.4}
+.verdict p{margin:2px 0 0;color:var(--muted)}
+h3.sec{font-size:1rem;margin:26px 0 10px;font-weight:600}
+.units{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.units li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.units .n{font-size:.92rem;min-width:0}
+.units .c{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.units .b{grid-column:1/-1;height:7px;border-radius:7px;background:var(--line);overflow:hidden}
+.units .b i{display:block;height:100%;background:var(--accent)}
+.review{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.review button{width:100%;text-align:right;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:baseline}
+.review button:hover{border-color:var(--accent)}
+.review .rn{flex:none;color:var(--bad);font-weight:600;font-variant-numeric:tabular-nums}
+.review .rq{font-family:var(--font-display);font-size:1.1rem;line-height:1.8;min-width:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+@media (max-width:480px){
+  .hero h1{font-size:2.1rem}
+  .q{font-size:1.4rem}
+  .opt .t{font-size:1.15rem}
+  .card{padding:18px 14px}
+  .dots{gap:4px}
+  .btn{min-width:0;flex:1}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap" id="app" dir="rtl" lang="ar"></div>
+
+<script>
+const UNITS = [
+  "التعريف بالمصطلحات البلاغية",
+  "الأسلوب",
+  "علم المعاني: أسلوب الخبر",
+  "أسلوب الإنشاء",
+  "أحوال المسند والمسند إليه",
+  "القصر",
+  "الوصل والفصل ومواضعهما",
+  "المساواة والإيجاز والإطناب",
+  "علم البديع: الطباق والمقابلة والسجع والجناس",
+  "التورية وحسن التعليل وتأكيد المدح بما يشبه الذم",
+  "الخيال والصورة: التشبيه",
+  "المجاز العقلي والمجاز المرسل",
+  "الاستعارة وأنواعها",
+  "الكناية",
+  "المعاني الجديدة والقديمة والسرقات الأدبية"
+];
+
+/* In every entry, the first option is the correct one; the page shuffles the options for each attempt. */
+const Q = [
+ {u:0,q:"ما معنى الفصاحة في اللغة؟",
+  o:["الظهور والوضوح","الوصول والانتهاء إلى الغاية","المطابقة لمقتضى الحال","التحسين والتزيين"],
+  e:"الفصاحة في اللغة: الظهور والوضوح. وعند علماء البلاغة: أن يكون الكلام واضح المعنى، سهل اللفظ، سليم التأليف، موافقًا لقواعد النحو والصرف.",p:"18"},
+ {u:0,q:"ما البلاغة عند علماء البلاغة؟",
+  o:["أن يكون الكلام مطابقًا لمقتضى أحوال المخاطبين مع فصاحته","أن يكون الكلام قليل الألفاظ مهما كان المقام","أن تُستعمل الألفاظ الغريبة في الكلام","تفسير النص الأدبي وتحليله"],
+  e:"هذا هو معنى قول العرب: «لكل مقام مقال». والبلاغة في اللغة: الوصول والانتهاء إلى الغاية.",p:"18"},
+ {u:0,q:"ما الأسلوب عند النقّاد؟",
+  o:["طريقة اختيار الألفاظ وتأليفها للتعبير بها عن المعاني قصد الإيضاح والتأثير","مجموعة الكلمات الغريبة في اللغة","عدد الكلمات في الجملة الواحدة","القواعد التي تضبط بناء الكلمة في الصرف"],
+  e:"الأسلوب هو طريقة اختيار الألفاظ وتأليفها للتعبير بها عن المعاني قصد الإيضاح والتأثير، وهذه الطريقة تُسمّى عند النقاد «الأسلوب».",p:"19"},
+ {u:0,q:"أيّ العبارات التالية تبيّن الفرق بين البلاغة والنقد بيانًا صحيحًا؟",
+  o:["البلاغة تعنى بالقواعد التي تحكم العمل الأدبي، والنقد يأتي بعد إنشائه فيحكم عليه بالجودة أو الرداءة","النقد يسبق إنشاء العمل الأدبي ويرشد الأديب إلى طرق التأليف","البلاغة تحكم على العمل الأدبي بعد إنشائه، والنقد يضع قواعده","لا فرق بينهما؛ فكلاهما يفسّر النص الأدبي ويحلله فقط"],
+  e:"البلاغة ترشدنا إلى التعبير السليم قبل الإنشاء. أما النقد فيكون في مرحلة تالية لإنشاء العمل الأدبي، ووظيفته عرض مقاييسه الفنية عليه والحكم عليه من حيث الجودة أو الرداءة.",p:"20"},
+
+ {u:1,q:"أيّ مما يلي ليس من عيوب فصاحة الكلمة؟",
+  o:["ضعف التأليف","تنافر الحروف","مخالفة واضع اللغة","الغرابة"],
+  e:"عيوب الكلمة ثلاثة: تنافر الحروف، ومخالفة واضع اللغة، والغرابة. أما ضعف التأليف فمن عيوب فصاحة الجملة.",p:"26–27"},
+ {u:1,q:"لماذا تُعدّ كلمة «الأجْلَل» غير فصيحة، والصحيح «الأجَلّ»؟",
+  o:["لأنها مخالفة لواضع اللغة، أي لما ثبت عن العرب الفصحاء","لأنها ثقيلة على اللسان لتنافر حروفها","لأنها غريبة تحتاج إلى البحث في المعاجم","لأنها تخالف قواعد النحو في تأليف الجملة"],
+  e:"مخالفة واضع اللغة: أن تكون الكلمة مخالفة لما ثبت عن العرب الفصحاء، مثل «الأجلل» والصحيح «الأجلّ».",p:"27"},
+ {u:1,q:"قولهم: «ما رأيتُ إلاكَ» وقع في عيب من عيوب فصاحة الجملة، هو:",
+  o:["ضعف التأليف؛ لأن الصحيح «ما رأيت إلا إيّاك»","تنافر الكلمات","التعقيد المعنوي","الغرابة"],
+  e:"ضعف التأليف: أن تكون الجملة مخالفة لقواعد النحو، كاستعمال الضمير متصلًا بعد «إلا»، والصحيح: «ما رأيت إلا إيّاك».",p:"27"},
+ {u:1,q:"في قول زهير: «ومن لا يظلمِ الناسَ يُظلَمِ» وقع الشاعر في:",
+  o:["التعقيد المعنوي؛ لأن معناه خفيّ لا يُفهم إلا بعد تفكير طويل","التعقيد اللفظي بسبب الفصل والتقديم والتأخير","تنافر الحروف","مخالفة واضع اللغة"],
+  e:"التعقيد المعنوي: أن يكون المعنى خفيًّا لا يُفهم إلا بعد تفكير طويل؛ إذ عبّر زهير عن المحافظة على الحقوق بالظلم، وهو معنى بعيد.",p:"28–29"},
+ {u:1,q:"أيّ نوع من الكلمات يستعمله الأديب إذا وصف الحرب أو تحدّث عن موضوع يحتاج إلى القوة؟",
+  o:["الكلمات الجزلة","الكلمات الرقيقة","الكلمات الغريبة","الكلمات العامية"],
+  e:"الجزالة والرقة وصفان للألفاظ؛ فيستعمل الأديب الكلمات الجزلة في الموضوعات التي تحتاج إلى القوة كوصف الحرب، والكلمات الرقيقة في وصف الأزهار في الحديقة.",p:"30"},
+
+ {u:2,q:"أيّ مما يلي ليس من مباحث علم المعاني؟",
+  o:["الطباق","الخبر والإنشاء","القصر","الفصل والوصل"],
+  e:"من مباحث علم المعاني: الخبر والإنشاء، وأحوال المسند والمسند إليه، والقصر، والفصل والوصل، والإيجاز والإطناب. أما الطباق فمن علم البديع.",p:"37"},
+ {u:2,q:"ما تعريف الخبر عند علماء المعاني؟",
+  o:["كل قول يحتمل الصدق والكذب لذاته بصرف النظر عن قائله","كل كلام لا يحتمل صدقًا ولا كذبًا","كل قول يُطلب به فعل شيء","كل قول يكون صادقًا دائمًا لأن قائله صادق"],
+  e:"الخبر يحتمل الصدق والكذب لذاته؛ فإن طابق الواقع فهو صادق، وإن خالفه فهو كاذب.",p:"38"},
+ {u:2,q:"قلتَ لزميل يشكّ في نجاحه: «إنّك ناجح». فنوع الخبر هنا:",
+  o:["طلبي","ابتدائي","إنكاري","إنشائي"],
+  e:"الخبر الطلبي يُلقى إلى المتردد الشاكّ في صدق الخبر، ويُؤكَّد بأداة توكيد واحدة لإزالة شكّه وتردده.",p:"39"},
+ {u:2,q:"ما غرض الخبر في قوله تعالى على لسان زكريا عليه السلام: «ربِّ إني وهنَ العظمُ مني واشتعلَ الرأسُ شيبًا»؟",
+  o:["إظهار الضعف والعجز","الفخر","الحث على السعي والاجتهاد","التحسر على شيء محبوب"],
+  e:"يصف زكريا عليه السلام حاله، ويُظهر ضعفه وعجزه بعد أن كبر.",p:"41"},
+
+ {u:3,q:"ما أسلوب الإنشاء؟",
+  o:["الكلام الذي لا يحتمل صدقًا ولا كذبًا؛ لأنه لا يخبر بحصول شيء أو عدم حصوله","الكلام الذي يحتمل الصدق والكذب لذاته","الكلام الذي يؤدي المعاني الكثيرة بألفاظ قليلة","الكلام الذي يجمع بين الكلمة وضدّها"],
+  e:"كقول الشافعي: «دعِ الأيامَ تفعلْ ما تشاءُ»؛ فالشاعر يأمر وينهى ولا يخبر، فلا يصحّ أن يقال له: صادق أو كاذب.",p:"49"},
+ {u:3,q:"أيّ مما يلي من الإنشاء غير الطلبي؟",
+  o:["التعجب، نحو: ما أجمل السماء!","الأمر","النهي","الاستفهام"],
+  e:"من صيغ الإنشاء غير الطلبي: التعجب، والقسم، والترجي، وأفعال المدح والذم (نعم وبئس). أما الإنشاء الطلبي فأنواعه: الأمر والنهي والاستفهام والتمني والنداء.",p:"50"},
+ {u:3,q:"«ألا ليتَ الشبابَ يعودُ يومًا» إنشاء طلبي من نوع:",
+  o:["التمني","النداء","الأمر","الاستفهام"],
+  e:"التمني: طلب الشيء المحبوب الذي لا يُتوقَّع حصوله لاستحالته أو لبُعد الحصول عليه، وأداته «ليت».",p:"51"},
+ {u:3,q:"ما المعنى الحقيقي للنهي؟",
+  o:["طلب الكفّ عن الفعل على جهة الاستعلاء والإلزام","طلب الفعل على جهة الاستعلاء والإلزام","طلب العلم بشيء لم يكن معلومًا من قبل","طلب الإقبال بحرف نائب عن «أدعو»"],
+  e:"مثل النهي الصادر من الله لعباده: «ولا تُفسدوا في الأرض بعد إصلاحها». أما طلب الفعل فهو الأمر، وطلب العلم هو الاستفهام، وطلب الإقبال هو النداء.",p:"50"},
+
+ {u:4,q:"في قولنا «محمدٌ مجتهدٌ» ما المسندُ إليه؟",
+  o:["محمد","مجتهد","الجملة كلها","لا مسند إليه في الجملة"],
+  e:"المسند إليه هو المحكوم عليه أو المخبَر عنه (محمد)، والمسند هو المحكوم به أو المخبَر به (مجتهد).",p:"59"},
+ {u:4,q:"أيّ مما يلي ليس من مواضع المسند إليه؟",
+  o:["خبر المبتدأ","الفاعل","نائب الفاعل","المبتدأ"],
+  e:"مواضع المسند إليه أربعة: الفاعل، ونائب الفاعل، والمبتدأ، وأسماء النواسخ. أما خبر المبتدأ فمن مواضع المسند.",p:"59–60"},
+ {u:4,q:"في قول الشاعر: «ثلاثةٌ تُشرقُ الدنيا ببهجتِها شمسُ الضحى وأبو إسحاقَ والقمرُ» قُدِّم المسند «ثلاثة» من أجل:",
+  o:["تشويق السامع إلى ذكر المسند إليه","التعجيل بإدخال الحزن إلى نفس المخاطب","التبرك بالمسند","إظهار الضعف والعجز"],
+  e:"يُقدَّم المسند للتشويق إلى ذكر المسند إليه، ويكثر ذلك في باب المدح؛ فلما قال الشاعر «ثلاثة تشرق الدنيا ببهجتها» رغبت نفس السامع في معرفتها.",p:"61–62"},
+
+ {u:5,q:"ما معنى القصر في البلاغة؟",
+  o:["تخصيص أمر بآخر، أو قصر أمر على آخر بإحدى طرق القصر","التعبير عن المعاني الكثيرة بألفاظ قليلة وافية","عطف جملة على أخرى بالواو","الجمع بين الكلمة وضدّها"],
+  e:"القصر: تخصيص أمر بآخر، ولكل جملة قصر ركنان أساسيان هما: المقصور، والمقصور عليه، ويسمّيان طرفي القصر.",p:"70–72"},
+ {u:5,q:"«إيّاكَ نعبدُ وإيّاكَ نستعين» أفادت القصر عن طريق:",
+  o:["تقديم ما حقّه التأخير (المفعول به)","النفي والاستثناء","إنّما","العطف بـ«لا»"],
+  e:"نشأ التخصيص من تقديم ما حقُّه التأخير؛ فلو قلت: «نعبدُك ونستعينك» لزال القصر والتخصيص. والمعنى: لا نعبد إلا الله ولا نستعين إلا به.",p:"71"},
+ {u:5,q:"ما الذي يُشترط في «لكنْ» و«بل» العاطفتين لإفادة القصر؟",
+  o:["أن تُسبقا بنفي أو نهي","أن تُسبقا بإثبات","أن تُسبقا باستفهام","أن تُسبقا بشرط"],
+  e:"يُشترط في «لكن» و«بل» أن تُسبقا بنفي أو نهي، على عكس «لا» العاطفة التي يُشترط أن تُسبق بإثبات.",p:"72"},
+ {u:5,q:"في أيّ موضع يُستعمل القصر بـ«إنّما»؟",
+  o:["في أمر لا يجهله المخاطب ولا ينكره","في أمر يجهله المخاطب وينكره","في أمر يشكّ فيه المخاطب فقط","في الدعاء والتضرع فقط"],
+  e:"النفي والاستثناء يُستعملان في أمر يجهله المخاطب وينكره، أما «إنما» فتُستعمل في أمر لا يجهله المخاطب ولا ينكره.",p:"70"},
+
+ {u:6,q:"ما الوصل والفصل في البلاغة؟",
+  o:["الوصل: عطف جملة على أخرى بالواو، والفصل: ترك هذا العطف","الوصل: ترك العطف، والفصل: العطف بالواو","الوصل: العطف بـ«ثمّ»، والفصل: العطف بالفاء","الوصل: توكيد الجملة بالتكرار، والفصل: حذفها"],
+  e:"عطف جملة على أخرى بالواو دون حروف العطف الأخرى يُسمّى الوصل، وترك هذا العطف يُسمّى الفصل.",p:"81, 84"},
+ {u:6,q:"إذا كانت الجملة الثانية توكيدًا للأولى أو بدلًا منها أو عطف بيان، فبين الجملتين:",
+  o:["كمال اتصال، فيجب الفصل","كمال انقطاع، فيجب الفصل","اشتراك في الحكم الإعرابي، فيجب الوصل","اختلاف في الخبر والإنشاء، فيجب الوصل"],
+  e:"من مواضع الفصل: أن يكون بين الجملتين كمال اتصال، بأن تكون الثانية توكيدًا للأولى، أو بدلًا منها، أو عطف بيان.",p:"84"},
+ {u:6,q:"في بيت المتنبي: «ما كلُّ ما يتمنّى المرءُ يُدركُه تجري الرياحُ بما لا تشتهي السفنُ» فُصلت الجملة الثانية عن الأولى لأن بينهما:",
+  o:["شبه كمال اتصال؛ إذ الثانية جواب عن سؤال نشأ من الأولى","كمال اتصال؛ إذ الثانية توكيد للأولى","كمال انقطاع؛ لعدم المناسبة بينهما","اشتراك في الحكم الإعرابي"],
+  e:"كأن سائلًا سأل: لماذا لا يُدرك المرء كلَّ ما يتمنّاه؟ فأُجيب: إن الرياح تجري بما لا تشتهي السفن. والسؤال والجواب يُعدّان شيئًا واحدًا.",p:"83"},
+
+ {u:7,q:"ما المساواة في البلاغة؟",
+  o:["التعبير عن المعاني بألفاظ مساوية لها دون زيادة أو نقصان","التعبير عن المعاني الكثيرة بألفاظ قليلة وافية بالمقصود","التعبير عن المعاني بألفاظ تزيد عليها لفائدة","حذف كلمة أو جملة مع دلالة الكلام عليها"],
+  e:"المساواة هي التعبير عن المعاني بألفاظ مساوية لها دون زيادة أو نقصان، وهي وسط بين الإيجاز والإطناب.",p:"92–93"},
+ {u:7,q:"قوله تعالى: «واسأل القريةَ» من:",
+  o:["إيجاز الحذف؛ والمحذوف كلمة «أهل»","إيجاز القصر","الإطناب بذكر الخاص بعد العام","المساواة"],
+  e:"المعروف أن القرية بيوت وشوارع لا يُوجَّه إليها سؤال، وإنما يُسأل أهلها؛ فالمحذوف كلمة «أهل»، أي: واسأل أهلَ القرية.",p:"93"},
+ {u:7,q:"قوله تعالى: «حافظوا على الصلواتِ والصلاةِ الوسطى» من الإطناب بـ:",
+  o:["ذكر الخاص بعد العام للتنبيه على فضل الخاص","ذكر العام بعد الخاص","التكرار لزيادة التأكيد فقط","حذف المعطوف عليه"],
+  e:"ذُكرت الصلاة الوسطى مرتين: مرة في عموم الصلوات، ومرة مفردة لأهميتها وفضلها على سائر الصلوات. أما ذكر العام بعد الخاص فمثاله «وللمؤمنين والمؤمنات» بعد «ولمن دخل بيتي مؤمنًا».",p:"94"},
+
+ {u:8,q:"الطباق بين «لا يعلمون» و«يعلمون» في قوله تعالى: «ولكنَّ أكثرَ الناسِ لا يعلمون * يعلمون ظاهرًا من الحياة الدنيا» نوعه:",
+  o:["طباق السلب","طباق الإيجاب","مقابلة","جناس تام"],
+  e:"طباق السلب: ما كانت إحدى الكلمتين المتضادتين فيه مثبتة والأخرى منفية. أما طباق الإيجاب فكلتا الكلمتين فيه مثبتة، مثل: الصدق والكذب.",p:"105"},
+ {u:8,q:"قوله تعالى: «ويُحلُّ لهم الطيّباتِ ويُحرّمُ عليهم الخبائثَ» من فنون البديع:",
+  o:["المقابلة","السجع","الجناس","التورية"],
+  e:"المقابلة: أن يُؤتى بمعنيين أو أكثر ثم يُؤتى بما يقابلهما على الترتيب (يُحِلّ ↔ يُحرِّم، والطيبات ↔ الخبائث). والطباق جمع بين الكلمة وضدها.",p:"106"},
+ {u:8,q:"توافق الفقرتين أو أكثر في الحرف الأخير يُسمّى:",
+  o:["السجع","الجناس","الطباق","المقابلة"],
+  e:"السجع: توافق الفقرتين في الحرف الأخير. وأفضله ما كانت فقراته قصيرة، وما جاء عفو الخاطر دون تكلّف، والغرض منه الانسجام الصوتي الذي تطرب له الأذن.",p:"106–107"},
+ {u:8,q:"الجناس بين «الساعة» و«ساعة» في قوله تعالى: «ويومَ تقومُ الساعةُ يُقسمُ المجرمون ما لبثوا غيرَ ساعةٍ» من نوع:",
+  o:["جناس تام","جناس ناقص","طباق إيجاب","سجع"],
+  e:"اتفقت الكلمتان في نوع الحروف وشكلها وعددها وترتيبها، واختلفتا في المعنى: فالأولى بمعنى القيامة، والثانية الساعة الزمنية. فهو جناس تام.",p:"107"},
+
+ {u:9,q:"ما التورية؟",
+  o:["أن تكون للكلمة معنيان: قريب ظاهر ينصرف إليه الذهن أولًا، وبعيد خفيّ هو المقصود","أن يُنكر الأديب علة الشيء الحقيقية ويأتي بعلة أدبية طريفة","أن تتفق الكلمتان لفظًا وتختلفا معنى","أن يُؤتى بمعنيين ثم بما يقابلهما على الترتيب"],
+  e:"مثالها كلمة «السبيل» في قول أبي بكر رضي الله عنه عن النبي صلى الله عليه وسلم: «هادٍ يهديني السبيل»؛ فمعناها القريب الطريق، والبعيد المقصود الإسلام أو الإيمان.",p:"117–118"},
+ {u:9,q:"ما اسم الفن البديعي الذي يُنكر فيه الأديب علّة الشيء الحقيقية ويأتي بعلّة أدبية طريفة تناسب المعنى؟",
+  o:["حسن التعليل","التورية","الجناس","التشبيه"],
+  e:"كقول ابن الرومي: «أما ذكاءُ فلم تصفرّ إذ جنحتْ إلا لفُرقةِ ذاك المنظرِ الحسنِ»؛ أنكر السبب الحقيقي لاصفرار الشمس عند الغروب وهو دنوّها منه، وذكر سببًا طريفًا هو الحزن على فراق الحدائق والبساتين.",p:"118"},
+ {u:9,q:"قوله صلى الله عليه وسلم: «أنا أفصحُ العربِ بَيْدَ أنّي من قريش» من:",
+  o:["تأكيد المدح بما يشبه الذم","تأكيد الذم بما يشبه المدح","التورية","حسن التعليل"],
+  e:"وصف النبي صلى الله عليه وسلم نفسه بأنه أفصح العرب (مدح)، ثم أتى بأداة الاستثناء «بيد» فتوقّع السامع صفة غير محبوبة، فجاء بصفة مدح أخرى هي أنه من قريش؛ فأكّد المدح بما يشبه الذم.",p:"119"},
+
+ {u:10,q:"ما التشبيه؟",
+  o:["تشبيه شيء بشيء آخر في صفة مشتركة بينهما بإحدى أدوات التشبيه، مذكورة أو محذوفة","إسناد الفعل إلى غير فاعله الحقيقي لعلاقة مع قرينة","تشبيه حُذف أحد طرفيه","التعبير باللازم مع جواز إرادة المعنى الأصلي"],
+  e:"ومن أدوات التشبيه الكاف، كما في قول المتنبي: «كالبدرِ من حيثُ التفتَّ رأيتَه».",p:"129"},
+ {u:10,q:"ما اسم «المشبَّه» و«المشبَّه به» معًا في التشبيه؟",
+  o:["طرفا التشبيه","ركنا الشبه","أداتا التشبيه","وجها الشبه"],
+  e:"للتشبيه أربعة أركان: المشبَّه، والمشبَّه به (ويُسمّيان طرفي التشبيه)، وأداة التشبيه، ووجه الشبه.",p:"129"},
+ {u:10,q:"في قول المتنبي: «كالبحرِ يقذفُ للقريبِ جواهرًا جودًا ويبعثُ للبعيدِ سحائبا» ما وجه الشبه بين الممدوح والبحر؟",
+  o:["النفع العام","الجمال","السرعة","القوة"],
+  e:"أراد الشاعر أن يثبت لممدوحه أنه لا يقلّ عن القمر والبحر والشمس نفعًا عامًّا يشمل الناس جميعًا. ويجب أن يكون وجه الشبه أقوى وأظهر في المشبَّه به من المشبَّه.",p:"128–130"},
+
+ {u:11,q:"في قوله تعالى: «جناتٍ تجري من تحتها الأنهار» أُسند الفعل «تجري» إلى الأنهار، وهو مجاز عقلي علاقته:",
+  o:["المكانية","السببية","الزمانية","المصدرية"],
+  e:"الذي يجري في الحقيقة هو الماء، والأنهار مكان جريانه؛ فالعلاقة هنا المكانية.",p:"138"},
+ {u:11,q:"في قوله تعالى: «وآتوا اليتامى أموالهم» كلمة «اليتامى» مجاز مرسل علاقته:",
+  o:["اعتبار ما كان","اعتبار ما سيكون","الجزئية","المسببية"],
+  e:"المراد باليتامى من بلغوا الرشد بعد أن كانوا يتامى؛ فاستُعملت الكلمة للدلالة على من بلغوا الرشد، والعلاقة اعتبار ما كان.",p:"139"},
+ {u:11,q:"لماذا سُمّي المجاز المرسل «مرسلًا»؟",
+  o:["لأنه لم يُقيَّد بعلاقة واحدة بل له علاقات كثيرة","لأن علاقته المشابهة دائمًا","لأن الإسناد فيه يُدرك بالعقل","لأنه لا يحتاج إلى قرينة"],
+  e:"من علاقاته: السببية، والمسببية، والكلية، والجزئية، واعتبار ما كان، واعتبار ما سيكون. أما المشابهة فهي علاقة الاستعارة.",p:"140"},
+
+ {u:12,q:"ما الاستعارة؟",
+  o:["تشبيه حُذف أحد طرفيه (المشبَّه أو المشبَّه به)","تشبيه ذُكرت فيه أركانه الأربعة","إسناد الفعل إلى غير فاعله الحقيقي","التعبير باللازم مع جواز إرادة المعنى الأصلي"],
+  e:"الاستعارة مبنية على التشبيه. فإن حُذف المشبَّه وذُكر المشبَّه به فهي تصريحية، وإن حُذف المشبَّه به ورُمز إليه بشيء من لوازمه فهي مكنية.",p:"148–150"},
+ {u:12,q:"ما الاستعارة المكنية؟",
+  o:["ما حُذف فيها المشبَّه به ورُمز إليه بشيء من لوازمه","ما حُذف فيها المشبَّه وصُرِّح فيها بلفظ المشبَّه به","ما جرت في اسم جامد","ما جرت في فعل أو اسم مشتق"],
+  e:"مثل قولنا: «غرّد الشاعر»؛ شُبِّه الشاعر بالبلبل، ثم حُذف المشبَّه به ورُمز إليه بشيء من لوازمه وهو الفعل «غرّد».",p:"148–150"},
+ {u:12,q:"في قوله تعالى: «لتُخرجَ الناسَ من الظلماتِ إلى النور» (أي من الكفر إلى الإسلام) الاستعارة في «الظلمات» استعارة:",
+  o:["تصريحية","مكنية","مجاز عقلي","تشبيه تام الأركان"],
+  e:"حُذف المشبَّه وهو الكفر، وذُكر المشبَّه به وهو الظلمات؛ فهي استعارة تصريحية.",p:"147"},
+
+ {u:13,q:"«سفينة الصحراء» كناية عن:",
+  o:["الجمل","السفينة","الخيل","الطائرة"],
+  e:"«سفينة الصحراء» كناية عن موصوف، يُراد بها الجمل؛ فالمقصود ذات موصوفة لا صفة.",p:"160"},
+ {u:13,q:"قوله تعالى: «جعلوا أصابعهم في آذانهم» كناية عن:",
+  o:["شدة الإعراض عن سماع الدعوة","شدة الخوف من الموت","كبر السن","الغنى والثروة"],
+  e:"المعنى الحقيقي غير مقصود، وإنما يُقصد معنى آخر مترتب عليه وهو الإعراض الشديد عن سماع الدعوة. وهي كناية عن صفة.",p:"159–160"},
+
+ {u:14,q:"ما السرقة الأدبية؟",
+  o:["أن ينقل أديب عن غيره ثم ينسبه لنفسه دون أن يشير إلى المصدر","أن يتفق شاعران في معنى عام شائع","أن يأتي الأديب بأفكار لم يُسبق إليها","أن يستشهد الأديب ببيت لغيره مع ذكر قائله"],
+  e:"سُمّيت سرقة لأنه تعدّى على جهد غيره ونسبه لنفسه، ولم يذكر له عليه سابقة ولا فضلًا.",p:"172"},
+ {u:14,q:"أيّ مما يلي لا يُعدّ سرقة أدبية؟",
+  o:["اتفاق الشعراء في تشبيه الممدوح بالقمر في الرفعة وبالأسد في الشجاعة","نقل الفرزدق بيت العباس بلفظه ومعناه مع تغيير كلمة واحدة دون الإشارة إلى صاحبه","نقل المعنى العميق المبتكر لشاعر آخر ونسبته إلى النفس","أن ينسب ناثر فكرة كاتب آخر وجهده إلى نفسه"],
+  e:"لا تقع السرقة إلا في المعاني العميقة المبتكرة. أما الاتفاق في المعاني المشتركة الشائعة، كالتشبيه بالقمر في الرفعة وبالأسد في الشجاعة، فلا يُعدّ سرقة لأنها معانٍ عامة يعرفها الناس عادة.",p:"173"}
+];
+
+const LETTERS = ["أ","ب","ج","د"];
+const app = document.getElementById("app");
+const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="6" width="20" height="20" rx="1"/><rect x="6" y="6" width="20" height="20" rx="1" transform="rotate(45 16 16)"/><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"/></svg>';
+
+let S = {view:"start", order:[], ans:[], cur:0};
+
+function shuffle(a){
+  a = a.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function begin(){
+  S = {view:"quiz", order:Q.map(q=>shuffle(q.o.map((_,i)=>i))), ans:Q.map(()=>null), cur:0};
+  render(); window.scrollTo(0,0);
+}
+const answered = () => S.ans.filter(a=>a!==null).length;
+const correct  = () => S.ans.filter(a=>a===0).length;
+
+function topBar(){
+  const n = Q.length, d = answered();
+  const dots = Q.map((_,i)=>{
+    const a = S.ans[i];
+    const cls = (a===null?"":(a===0?"ok":"bad")) + (i===S.cur?" cur":"");
+    return `<button class="dot ${cls}" data-go="${i}" aria-label="السؤال ${i+1}">${i+1}</button>`;
+  }).join("");
+  return `<header class="top">
+    <div class="top-row">
+      <div class="brand">${LOGO}<b>البلاغة والنقد</b></div>
+      <div class="tally">أُجيب <strong>${d}</strong> من ${n} · صحيح <strong>${correct()}</strong></div>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${d/n*100}%"></i></div>
+    <details class="map"><summary>خريطة الأسئلة</summary><div class="dots">${dots}</div></details>
+  </header>`;
+}
+
+function viewStart(){
+  return `<main class="hero">
+    <div class="brand" style="margin-bottom:14px">${LOGO}<b style="font-size:1.1rem">المستوى الرابع</b></div>
+    <h1>اختبار البلاغة والنقد</h1>
+    <p class="sub">خمسون سؤالًا من الاختيار من متعدد، مأخوذة من الوحدات الخمس عشرة في الكتاب، مع تفسير الإجابة ورقم الصفحة بعد كل سؤال.</p>
+    <p class="id">50 soal pilihan ganda dari buku Al-Balaghah wan-Naqd, Level 4</p>
+    <div class="facts" style="margin-top:20px">
+      <div><b>50</b><span>سؤالًا</span></div>
+      <div><b>15</b><span>وحدة</span></div>
+      <div><b>4</b><span>خيارات لكل سؤال</span></div>
+    </div>
+    <div class="actions" style="margin-top:0"><button class="btn main" data-act="start" style="flex-direction:column;padding:13px 30px"><span>ابدأ الاختبار</span><small>Mulai</small></button></div>
+    <p class="src">المصدر: كتاب «البلاغة والنقد»، المستوى الرابع، سلسلة تعليم اللغة العربية، معهد تعليم اللغة العربية، جامعة الإمام محمد بن سعود الإسلامية.</p>
+  </main>`;
+}
+
+function viewQuiz(){
+  const i = S.cur, q = Q[i], a = S.ans[i], done = a!==null;
+  const ord = S.order[i];
+  const opts = ord.map((oi,pos)=>{
+    let cls = "";
+    if(done){
+      if(oi===0) cls = "right";
+      else if(oi===a) cls = "wrong";
+      else cls = "dim";
+    }
+    return `<li><button class="opt ${cls}" data-pick="${oi}" ${done?"disabled":""}>
+      <span class="k">${LETTERS[pos]}</span><span class="t">${q.o[oi]}</span></button></li>`;
+  }).join("");
+  const fb = done ? `<div class="fb ${a===0?"ok":"bad"}" id="fb" role="status">
+      <h3>${a===0?"إجابة صحيحة":"إجابة غير صحيحة"}</h3>
+      ${a===0?"":`<p><strong>الصواب:</strong> ${q.o[0]}</p>`}
+      <p>${q.e}</p>
+      <small>المرجع: الكتاب، ص ${q.p}</small></div>` : "";
+  const last = i===Q.length-1;
+  return `${topBar()}
+  <main class="card">
+    <div class="meta"><span class="chip">${UNITS[q.u]}</span><span class="num">الوحدة ${q.u+1} · السؤال ${i+1} من ${Q.length}</span></div>
+    <h2 class="q">${q.q}</h2>
+    <ul class="opts">${opts}</ul>
+    ${fb}
+    <div class="nav">
+      <button class="btn" data-act="prev" ${i===0?"disabled":""}><span>السابق</span><small>Kembali</small></button>
+      ${last
+        ? `<button class="btn main" data-act="finish"><span>عرض النتيجة</span><small>Lihat hasil</small></button>`
+        : `<button class="btn ${done?"main":""}" data-act="next"><span>التالي</span><small>Lanjut</small></button>`}
+    </div>
+  </main>`;
+}
+
+function verdict(p){
+  if(p>=90) return ["ممتاز","Luar biasa"];
+  if(p>=75) return ["جيد جدًّا","Sangat baik"];
+  if(p>=60) return ["جيد","Baik"];
+  return ["يحتاج إلى مراجعة","Perlu diulang"];
+}
+
+function viewResult(){
+  const n = Q.length, c = correct(), pct = Math.round(c/n*100), un = n-answered();
+  const [v, vid] = verdict(pct);
+  const rows = UNITS.map((name,u)=>{
+    const idx = Q.map((q,i)=>q.u===u?i:-1).filter(i=>i>=0);
+    const ok = idx.filter(i=>S.ans[i]===0).length;
+    return `<li><span class="n">${u+1}. ${name}</span><span class="c">${ok} / ${idx.length}</span><span class="b"><i style="width:${ok/idx.length*100}%"></i></span></li>`;
+  }).join("");
+  const wrong = Q.map((q,i)=>({q,i})).filter(({i})=>S.ans[i]!==null && S.ans[i]!==0);
+  const missed = Q.map((q,i)=>({q,i})).filter(({i})=>S.ans[i]===null);
+  const list = (arr)=>arr.map(({q,i})=>`<li><button data-go="${i}"><span class="rn">${i+1}</span><span class="rq">${q.q}</span></button></li>`).join("");
+  return `<header class="top"><div class="top-row"><div class="brand">${LOGO}<b>البلاغة والنقد</b></div></div></header>
+  <main class="card">
+    <div class="score">
+      <div class="ring" style="--p:${pct}"><div><b>${c}</b><span>من ${n}</span></div></div>
+      <div class="verdict"><h2>${v}</h2><p>${pct}% · ${vid}</p>${un?`<p>لم تُجب عن ${un} سؤالًا.</p>`:""}</div>
+    </div>
+    <h3 class="sec">النتيجة حسب الوحدة</h3>
+    <ul class="units">${rows}</ul>
+    ${wrong.length?`<h3 class="sec">أسئلة أخطأت فيها (${wrong.length})</h3><ul class="review">${list(wrong)}</ul>`:""}
+    ${missed.length?`<h3 class="sec">أسئلة لم تُجب عنها (${missed.length})</h3><ul class="review">${list(missed)}</ul>`:""}
+    <div class="actions">
+      <button class="btn main" data-act="again"><span>إعادة الاختبار</span><small>Ulangi</small></button>
+      <button class="btn" data-go="0"><span>مراجعة الأسئلة</span><small>Tinjau soal</small></button>
+    </div>
+  </main>`;
+}
+
+function render(){
+  app.innerHTML = S.view==="start" ? viewStart() : S.view==="result" ? viewResult() : viewQuiz();
+}
+function go(i){ S.view="quiz"; S.cur=i; render(); window.scrollTo(0,0); }
+
+app.addEventListener("click", e=>{
+  const t = e.target.closest("[data-pick],[data-go],[data-act]");
+  if(!t) return;
+  if(t.dataset.pick!==undefined){
+    if(S.ans[S.cur]!==null) return;
+    S.ans[S.cur] = +t.dataset.pick;
+    const open = app.querySelector("details.map")?.open;
+    render();
+    if(open) app.querySelector("details.map").open = true;
+    const fb = document.getElementById("fb");
+    if(fb) fb.scrollIntoView({block:"nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  } else if(t.dataset.go!==undefined){
+    go(+t.dataset.go);
+  } else {
+    const a = t.dataset.act;
+    if(a==="start"||a==="again") begin();
+    else if(a==="next" && S.cur<Q.length-1) go(S.cur+1);
+    else if(a==="prev" && S.cur>0) go(S.cur-1);
+    else if(a==="finish"){ S.view="result"; render(); window.scrollTo(0,0); }
+  }
+});
+
+document.addEventListener("keydown", e=>{
+  if(S.view!=="quiz") return;
+  if(e.target.closest && e.target.closest("details")) return;
+  const k = e.key;
+  if(["1","2","3","4"].includes(k) && S.ans[S.cur]===null){
+    const oi = S.order[S.cur][+k-1];
+    if(oi!==undefined){ S.ans[S.cur]=oi; render(); const fb=document.getElementById("fb"); if(fb) fb.scrollIntoView({block:"nearest"}); }
+  } else if(k==="ArrowLeft" && S.cur<Q.length-1) go(S.cur+1);
+  else if(k==="ArrowRight" && S.cur>0) go(S.cur-1);
+});
+
+render();
+</script>
+
+</body></html>
