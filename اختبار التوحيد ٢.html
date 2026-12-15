@@ -1,0 +1,293 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>اختبار التوحيد ٢</title>
+<meta name="claude:search" content="اختبار تفاعلي بالعربية من خمسين سؤال اختيار من متعدد في مادة التوحيد، المستوى الرابع من سلسلة تعليم اللغة العربية لغير الناطقين بها. يجيب الدارس عن سؤال واحد في كل مرة ويرى الشرح فوراً ثم يطلع على نتيجته ومراجعة أخطائه. تصميم هادئ بلون أخضر ونص عربي واضح.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
+<style>
+/* Layout: one centered column, a single question at a time; start, question and result screens swap inside #app. */
+:root{
+  --bg:#f2f7f4;
+  --surface:#ffffff;
+  --ink:#13231d;
+  --muted:#586d65;
+  --line:#d3e1da;
+  --accent:#1c6a55;
+  --accent-ink:#ffffff;
+  --accent-soft:#e1f0ea;
+  --good:#1b7a43;
+  --good-bg:#e0f3e8;
+  --bad:#b3261e;
+  --bad-bg:#fbe8e5;
+  --font-display:"Amiri","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;
+  --font-body:"Noto Naskh Arabic","Geeza Pro","Segoe UI","Tahoma",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1714;--surface:#15231e;--ink:#e6f0eb;--muted:#9bb0a8;--line:#29403a;
+    --accent:#5cc2a4;--accent-ink:#09160f;--accent-soft:#1b3a31;
+    --good:#74d69f;--good-bg:#17382a;--bad:#ff8f86;--bad-bg:#3b1e1b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1714;--surface:#15231e;--ink:#e6f0eb;--muted:#9bb0a8;--line:#29403a;
+  --accent:#5cc2a4;--accent-ink:#09160f;--accent-soft:#1b3a31;
+  --good:#74d69f;--good-bg:#17382a;--bad:#ff8f86;--bad-bg:#3b1e1b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:18px;line-height:1.85;
+  padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:720px;margin-inline:auto}
+h1,h2{font-family:var(--font-display);margin:0;line-height:1.35;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.muted{color:var(--muted)}
+
+/* start */
+.hero{padding:6px 0 18px}
+.hero .kicker{font-size:15px;color:var(--muted);letter-spacing:.02em}
+.hero h1{font-size:clamp(38px,9vw,56px);color:var(--accent);margin-block:2px 8px}
+.hero p{margin:0;max-width:34em}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0;padding:0;list-style:none;font-size:16px}
+.facts li{display:flex;gap:6px;align-items:baseline}
+.facts b{font-family:var(--font-display);font-size:26px;color:var(--accent);line-height:1}
+.lessons{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.lessons li{font-size:15px;line-height:1.5;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.opt-row{display:flex;gap:10px;align-items:center;margin-block:18px 4px;font-size:16px}
+.opt-row input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.btn{display:inline-block;border:0;border-radius:10px;padding:10px 26px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:18px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn:hover{filter:brightness(1.07)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+/* quiz */
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--line);margin-block:8px 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.tag{display:inline-block;font-size:14px;line-height:1.5;padding:2px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-bottom:10px}
+.q{font-size:clamp(21px,4.6vw,25px);font-weight:600;line-height:1.9;margin:0 0 16px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.o{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.o:not(:disabled):hover{border-color:var(--accent)}
+.o .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;background:var(--accent-soft);color:var(--accent);font-weight:700;margin-top:3px}
+.o .t{min-width:0;overflow-wrap:anywhere}
+.o:disabled{cursor:default}
+.o.ok{border-color:var(--good);background:var(--good-bg)}
+.o.ok .n{background:var(--good);color:var(--surface)}
+.o.no{border-color:var(--bad);background:var(--bad-bg)}
+.o.no .n{background:var(--bad);color:var(--surface)}
+.o.dim{opacity:.6}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.fb strong{display:block;font-size:19px}
+.fb.good strong{color:var(--good)}
+.fb.bad strong{color:var(--bad)}
+.fb p{margin:4px 0 0;font-size:17px}
+
+/* result */
+.score{font-family:var(--font-display);font-size:clamp(60px,16vw,92px);line-height:1.1;color:var(--accent)}
+.score small{font-size:.38em;color:var(--muted)}
+.review{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.review li{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.review .rq{font-weight:600;margin:0 0 4px}
+.review .mine{color:var(--bad)}
+.review .right{color:var(--good)}
+.review p{margin:0;font-size:16.5px}
+.review .src{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar"><div id="app"></div></div>
+
+<script>
+document.documentElement.setAttribute("dir","rtl");document.documentElement.setAttribute("lang","ar");
+
+var LESSONS=["شهادة لا إله إلا الله محمد رسول الله","الإسلام والأديان الأخرى","التبرك","الشفاعة والتوسل","شفاعة الرسول ﷺ","كرامات الأولياء","السحر","أسلوب الدعوة إلى الله","الأمر بالمعروف والنهي عن المنكر","نظام الحكم في الإسلام","الحكم بغير الشريعة الإسلامية","المذاهب الإسلامية","التسامح في الإسلام","الإسلام والتعصب","فضل الصحابة"];
+
+/* [lesson number, question, correct answer, [three wrong answers], explanation] */
+var Q=[
+[1,"ما حقيقة التوحيد كما قال ابن تيمية رحمه الله؟","انجذاب القلب إلى الله تعالى بأن يتوب المسلم إليه توبة نصوحاً",["حفظ أسماء الله الحسنى","كثرة الصلاة والصيام","ترديد الأذكار باللسان فقط"],"ومن قال الشهادة بإخلاص ويقين لم يبقَ في قلبه إرادة لما حرّم الله ولا كراهية لما أمر به."],
+[1,"ماذا تمثل شهادة أن لا إله إلا الله في الإسلام؟","ركن الإسلام الأول والحد الفاصل بين الإيمان والكفر",["الركن الأخير من أركان الإسلام","سنة مستحبة","شرط خاص بالعلماء"],"فمن قالها بصدق ويقين وإخلاص وعمل بمقتضاها كان مؤمناً مسلماً."],
+[1,"أيّ مما يأتي من مقتضيات الشهادة بأن محمداً رسول الله ﷺ؟","طاعته وتعظيم أمره والتمسك بسنته",["تقديم قول العلماء على قوله","الغلو في مدحه ووصفه بصفات الله","الاكتفاء بحبه دون اتباعه"],"فلا يُقدَّم على قوله قول أحد، لأن طاعته من طاعة الله."],
+
+[2,"ما معنى كلمة (منهاج) في قوله تعالى: ﴿لكلٍّ جعلنا منكم شرعة ومنهاجاً﴾؟","طريق واضح",["قانون مكتوب","مكان للعبادة","عذاب شديد"],"أما الشرعة فهي الشريعة."],
+[2,"أيّ مما يأتي من شؤون الحياة التي يتناولها القرآن والسنة بالتنظيم؟","العقائد والعبادات والأخلاق والمعاملات والاقتصاد والسياسة",["العبادات فقط","علاقة الخالق بالمخلوق فقط","الأخلاق والتربية فقط"],"فالإسلام منهاج حياة كامل شامل للفرد والمجتمع وللدنيا والآخرة."],
+[2,"كيف يتصور أتباع الأديان الأخرى الدين كما ذكر الدرس؟","علاقة بين الخالق والمخلوق، ومجرد عبادات في أماكن العبادة",["منهج شامل ينظم الأسرة والاقتصاد","نظام سياسي كامل","قانون للمعاملات التجارية"],"وليس له تأثير ملموس في نواحي الحياة الأخرى كالسياسة والاقتصاد والاجتماع."],
+
+[3,"ما معنى التبرك؟","طلب البركة ورجاء حصولها",["الدعاء في وقت القحط","الإنفاق في سبيل الله","الذبح لله في المناسبات"],"وقد اتفق العلماء على تحريم التبرك بالأشجار والأحجار والبقاع والقبور."],
+[3,"من هم (السَّدَنة)؟","خدّام الأماكن المعظمة كالكعبة والقبور، وهم جمع سادن",["الأشجار الكبيرة التي يُتبرك بها","القبور القديمة","الأحجار المقدسة"],"ومن مظاهر تعظيم القبور المحرمة إعطاء السدنة صدقات."],
+[3,"إلامَ يجرّ التبرك بالأشجار والقبور كما ذكر الدرس؟","إلى دعائها وعبادتها، وهذا هو الشرك الأكبر",["إلى زيادة الرزق","إلى قوة الإيمان","إلى محبة الصالحين المشروعة"],"لأن التبرك بها غلو فيها."],
+
+[4,"ما التوسل الأول الذي ذكره ابن تيمية، والذي لا يتم الإيمان إلا به؟","التوسل بطاعة الله سبحانه",["التوسل بذات النبي ﷺ","التوسل بجاه الصالحين","التوسل بدعاء الأموات"],"فابتغاء الوسيلة إلى الله إنما يكون بطاعته وطاعة رسوله ﷺ."],
+[4,"أيّ أنواع التوسل لم يكن الصحابة يفعلونه، لا في حياته ﷺ ولا بعد مماته؟","الإقسام على الله بذات الرسول ﷺ والسؤال بذاته",["التوسل بدعاء النبي ﷺ في حياته","التوسل بالأعمال الصالحة","طلب الدعاء من رجل صالح حي"],"ولا يُعرف هذا في الأدعية المشهورة بينهم."],
+[4,"ماذا تعني كلمة (الاستسقاء)؟","دعاء الله أن ينزل المطر",["طلب الشفاعة من الأولياء","طلب المغفرة من الذنوب","طلب الرزق من الصالحين"],"وإذا أجدبت الأرض وقحط الناس صلّوا صلاة الاستسقاء."],
+
+[5,"من الأنبياء الذين يعتذرون عن الشفاعة في أهل الموقف قبل أن يشفع نبينا ﷺ؟","آدم ونوح وإبراهيم وموسى وعيسى",["يوسف وداود وسليمان وأيوب وزكريا","إسماعيل وإسحاق ويعقوب ويوسف ويحيى","هود وصالح وشعيب ولوط وإدريس"],"فيشفع نبينا ﷺ في أهل الموقف حتى يقضي الله بينهم."],
+[5,"ما معنى قول النبي ﷺ: «وإني اختبأت دعوتي شفاعة لأمتي يوم القيامة»؟","أنه ادّخر دعوته المستجابة ليشفع بها لأمته يوم القيامة",["أنه ترك الدعاء لأمته","أنه دعا بها في الدنيا","أنه أخفاها عن الصحابة"],"فكل نبي له دعوة مستجابة تعجّلها في الدنيا."],
+[5,"من تناله شفاعة النبي ﷺ كما في الحديث؟","من مات من أمته لا يشرك بالله شيئاً",["كل من أكثر من الصلاة فقط","كل من كان من قريش","كل من زار المدينة"],"فهي نائلة إن شاء الله من مات على التوحيد."],
+
+[6,"ما الكرامة التي ذُكرت لمريم عليها السلام عندما دخل عليها زكريا؟","وجد عندها رزقاً، وهو فاكهة الصيف في الشتاء",["طارت في الهواء","مشت على الماء","أضاء لها نور في الليل"],"﴿كلما دخل عليها زكريا المحراب وجد عندها رزقاً﴾، وهذا دليل على كرامات الأولياء."],
+[6,"ما الذي حدث لخبيب بن عدي رضي الله عنه وهو أسير؟","كان يُؤتى بعنب يأكله",["فُكّ قيده بلا سبب","أضاءت له أصابعه","خرج من السجن ليلاً"],"وهي من كرامات الأولياء المذكورة في الدرس."],
+[6,"من الأسود العنسي كما ورد في الدرس؟","رجل ادّعى النبوة في اليمن، وكانت له شياطين تخبره ببعض الأمور",["وليّ صالح كانت له كرامات","صحابي من أهل بدر","حاكم عادل في اليمن"],"فالأمر الخارق للعادة قد يكون من فعل الشياطين، فلا يدل وحده على صلاح صاحبه."],
+
+[7,"ماذا يفعل السحر بالناس كما ذكر الدرس؟","يُمرض ويقتل ويفرّق بين الزوج وزوجته",["يطيل العمر ويزيد الرزق","يزيد العلم والحكمة","يشفي المرضى"],"والسحر مجموعة أعمال شيطانية فيها عزائم وتوسلات للشياطين وبخور وعقد."],
+[7,"ماذا كان سحر سحرة فرعون؟","تخييلات للعين، فالحبال والعصي لم تخرج عن كونها حبالاً وعصياً",["تحويل الحبال إلى حيات حقيقية","استدعاء الملائكة","شق البحر"],"﴿يُخيَّل إليه من سحرهم أنها تسعى﴾."],
+[7,"أيّ أنواع السحر لا يكفر صاحبه كما ذكر الدرس؟","ما كان من باب الشعوذة والخداع",["ما يُستعان فيه بالشياطين","ما يُستعان فيه بالكواكب","ما تُعقد فيه العقد وينفث فيها"],"الحكم بالكفر في السحر الذي يستعان فيه بالشياطين والكواكب."],
+[7,"ما السورة التي فيها التعوذ من شر النفاثات في العقد؟","سورة الفلق",["سورة الكهف","سورة يس","سورة الإخلاص"],"وهي إحدى المعوذتين، وكان النبي ﷺ ينفث بهما في كفيه ثم يمسح جسده."],
+
+[8,"ما الدين الذي لا يقبل الله من الناس غيره إلى قيام الساعة؟","الإسلام",["اليهودية","النصرانية","أي دين يختاره الإنسان"],"﴿إن الدين عند الله الإسلام﴾، ورسالة الإسلام خالدة باقية."],
+[8,"ما ثواب من دعا إلى هدى؟","له من الأجر مثل أجور من تبعه لا ينقص ذلك من أجورهم شيئاً",["له أجر واحد فقط","له نصف أجر من تبعه","لا أجر له إلا إذا قبله الجميع"],"حديث رواه مسلم."],
+[8,"ماذا تعني (على بصيرة) في قوله تعالى: ﴿أدعو إلى الله على بصيرة﴾؟","على علم ومعرفة",["على قوة وسلطان","بالمال والجاه","بحدة النظر"],"فعلى الداعي أن يدرس أمر دعوته دراسة وافية من الكتاب والسنة."],
+[8,"لماذا يلزم الداعي الإخلاص؟","ليبتغي وجه الله ورضوانه لا شهرة ولا سمعة ولا مالاً",["ليحصل على مكانة بين الناس","ليكثر أتباعه","ليكسب المال"],"فلا يوفق الداعي إلا إذا كان مخلصاً في دعوته."],
+
+[9,"ماذا يجعل الأمر بالمعروف والنهي عن المنكر كل مسلم؟","حارساً لشريعة الله تعالى",["حاكماً على غيره","قاضياً بين الناس","مفتياً في كل مسألة"],"يعمل على حمايتها ويسعى في تطبيقها."],
+[9,"ما الصفتان اللتان أوصى بهما لقمان ابنه مع الأمر بالمعروف والنهي عن المنكر؟","إقامة الصلاة والصبر على ما يصيبه",["جمع المال والتجارة","الشدة على الناس","كثرة السفر والترحال"],"﴿يا بني أقم الصلاة وأمر بالمعروف وانهَ عن المنكر واصبر على ما أصابك﴾."],
+[9,"كيف يكون حال الآمرين بالمعروف والناهين عن المنكر؟","قلوبهم صافية وأعمالهم صالحة، وهم أول المستجيبين لما يقولون",["يأمرون بما لا يفعلون","يطلبون الشهرة بين الناس","يتميزون بكثرة المال"],"ومع ذلك يتصفون بالتعقل والحكمة فلا يتسرعون."],
+
+[10,"ماذا قال النبي ﷺ عن ثلاثة خرجوا في سفر؟","فليؤمّروا أحدهم",["فليتفرقوا","فليصوموا","فليعودوا"],"وفيه دليل على أهمية الولاية وتنظيم أمر الناس، فلا يقوم الدين إلا بها."],
+[10,"ما المقصود بالعدالة المطلوبة من الحاكم؟","تطبيق شريعة الله على جميع أفراد الأمة دون محسوبية أو تمييز",["تقديم الأقارب في المناصب","تطبيق الشريعة على الفقراء فقط","ترك الناس يحكمون أنفسهم"],"وهي أهم واجبات الحاكم."],
+[10,"أيّ آية تصف المسلمين بالشورى؟","﴿وأمرهم شورى بينهم﴾",["﴿قل هو الله أحد﴾","﴿لا إكراه في الدين﴾","﴿وما خلقت الجن والإنس إلا ليعبدون﴾"],"وقد قرر الإسلام هذا المبدأ العظيم وأمر النبي ﷺ بمشاورة المسلمين."],
+
+[11,"أيّ أنظمة الحكم التالية وصفها الدرس بأنها ظالمة وغير إسلامية؟","الاشتراكية والشيوعية والرأسمالية والعلمانية",["الشورى","العدالة","تطبيق الكتاب والسنة"],"لأنها حكم بغير الشريعة، وهو حكم جاهلي."],
+[11,"ماذا يحدث للإنسان إذا اتخذ إلهه هواه؟","يصل إلى منزلة أحط من منزلة الحيوان",["يصل إلى منزلة الملائكة","تزيد حكمته","يصير أقرب إلى الله"],"﴿إن هم إلا كالأنعام بل هم أضل سبيلاً﴾."],
+[11,"ما الحدود؟","العقوبات المحددة التي بيّن الشرع مقدارها، مثل حد السرقة",["معاقبة المجرم بمثل جريمته","الأسوار حول الدولة","نصائح الحاكم لرعيته"],"أما القصاص فهو معاقبة المجرم بعقوبة تشبه جريمته."],
+
+[12,"في أي مدينة توفي الإمام مالك بن أنس؟","المدينة المنورة",["بغداد","مصر","مكة المكرمة"],"توفي سنة تسع وسبعين ومئة للهجرة."],
+[12,"أيّ الأئمة الأربعة توفي في مصر؟","الإمام الشافعي",["الإمام أبو حنيفة","الإمام مالك","الإمام أحمد بن حنبل"],"توفي سنة أربع ومئتين للهجرة."],
+[12,"ماذا حدث بين الصحابة في قصة: «لا يصلين أحد الظهر إلا في بني قريظة»؟","اختلفوا في فهم مراد النبي ﷺ ولم يعنّف واحداً من الفريقين",["عاقب النبي ﷺ من صلى في الطريق","عاقب النبي ﷺ من أخّر الصلاة","اتفق الصحابة جميعاً على فهم واحد"],"فهذا مثال على أن الاختلاف في فهم النصوص وُجد في عهد النبي ﷺ."],
+[12,"ماذا يفعل المسلم الذي ليس عنده أهلية الاجتهاد؟","يسأل أهل العلم",["يترك العمل بالأحكام","يجتهد في كل مسألة","يتبع هواه"],"﴿فاسألوا أهل الذكر إن كنتم لا تعلمون﴾."],
+
+[13,"ما معنى قوله ﷺ: «بُعثت بالحنيفية السمحة»؟","أن شريعة الإسلام سمحة ميسّرة",["أن الإسلام خاص بالعرب","أن تكاليفه شديدة","أنه يمنع الإحسان لغير المسلمين"],"وسماحة الإسلام تظهر في يسر أحكامه وسهولة تكاليفه وحسن معاملة غير المسلمين."],
+[13,"ماذا فعل شيخ الإسلام ابن تيمية مع أمير التتار؟","ألحّ في طلب إطلاق سراح الأسرى كلهم، ومنهم النصارى واليهود لأنهم أهل ذمتنا",["طلب أسرى المسلمين فقط","حرّض على قتل الأسرى","لم يتدخل في أمرهم"],"فأطلق الأمير سراحهم."],
+[13,"ماذا سألت أسماء بنت أبي بكر رضي الله عنها النبي ﷺ عن أمها المشركة؟","سألته: أفأصل أمي؟ فقال: نعم صلي أمك",["أتقاطعها؟ فقال: نعم","أتدعوها إلى القتال؟","أتتركها بلا نفقة؟"],"فالإسلام لا يمنع من الإحسان إلى غير المسلمين إذا لم يقاتلوا المسلمين ولم يظلموهم."],
+
+[14,"ما حكم من قاتل تحت راية عمية، يغضب لعصبة، فقُتل؟","قتلته جاهلية",["مات شهيداً","قُتل في سبيل الله","مات مأجوراً"],"لأنه يقاتل للتعصب لا لنصرة الحق."],
+[14,"ماذا أمر النبي ﷺ بلالاً رضي الله عنه أن يفعل؟","أن يصعد فوق الكعبة المشرفة ليعلن كلمة الحق والتوحيد",["أن يقود الجيش","أن يخطب في الناس","أن يحرس المسجد"],"وكأنه يقول: لا فضل لأبيض على أسود إلا بالتقوى."],
+[14,"ماذا قال النبي ﷺ لمن نادى (يا للأنصار) ونادى الآخر (يا للمهاجرين)؟","«دعوها فإنها منتنة»",["«أحسنتم»","«هذا من الإيمان»","«اصطفّوا للقتال»"],"فالتعصب للقوم من دعوى الجاهلية."],
+[14,"ما موقف الإسلام من القومية؟","مظهر من مظاهر الجاهلية حرّمه الإسلام ونهى عنه",["أساس المجتمع الإسلامي","فضيلة مستحبة","وسيلة لتفاضل الناس"],"فالمسلمون أمة واحدة ولو اختلفت أجناسهم."],
+
+[15,"مَن أول من أسلم من الصبيان؟","علي بن أبي طالب رضي الله عنه",["عبد الله بن عباس","الحسن بن علي","أنس بن مالك"],"وأول من أسلم من الرجال أبو بكر."],
+[15,"مَن أول من أسلم من النساء؟","السيدة خديجة بنت خويلد رضي الله عنها",["السيدة عائشة","السيدة فاطمة","السيدة أم سلمة"],"وهي أم المؤمنين. وأول من أسلم من الموالي زيد بن حارثة."],
+[15,"ماذا قال النبي ﷺ لو أنفق أحدنا مثل أحد ذهباً؟","ما أدرك مدّ أحدهم ولا نصيفه",["أدرك فضلهم كاملاً","بلغ منزلتهم","فاقهم في الفضل"],"قاله النبي ﷺ في فضل الصحابة، وفيه النهي عن سبهم."],
+[15,"ماذا قال كعب بن مالك رضي الله عنه عن عدد أصحاب رسول الله ﷺ؟","كثير ولا يحصرهم كتاب حافظ",["ألف صحابي فقط","عشرة آلاف بالضبط","مئتان فقط"],"لذلك فحصرهم غير متيسر لتفرقهم في البلاد."]
+];
+
+var app=document.getElementById("app");
+var S={order:[],pos:0,opts:null,answered:false,picked:-1,results:[],shuffle:false};
+var AR=function(n){try{return Number(n).toLocaleString("ar-EG")}catch(e){return String(n)}};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function best(){try{return localStorage.getItem("tawhid2-best")}catch(e){return null}}
+function saveBest(v){try{var b=parseInt(localStorage.getItem("tawhid2-best")||"-1",10);if(v>b)localStorage.setItem("tawhid2-best",String(v))}catch(e){}}
+
+function buildOpts(qi){
+  var q=Q[qi],w=q[3].slice(),o=[],i;
+  if(S.shuffle){
+    o=[{t:q[2],ok:true}].concat(w.map(function(t){return{t:t,ok:false}}));
+    for(i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=o[i];o[i]=o[j];o[j]=x}
+  }else{
+    var p=(qi*3)%4,k=0;
+    for(i=0;i<4;i++){o.push(i===p?{t:q[2],ok:true}:{t:w[k++],ok:false})}
+  }
+  return o;
+}
+
+function start(indices){
+  S.order=indices;
+  if(S.shuffle){for(var i=S.order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=S.order[i];S.order[i]=S.order[j];S.order[j]=x}}
+  S.pos=0;S.results=[];showQ();
+}
+
+function home(){
+  var b=best();
+  app.innerHTML=
+  '<section class="hero">'+
+    '<div class="kicker">سلسلة تعليم اللغة العربية لغير الناطقين بها · المستوى الرابع</div>'+
+    '<h1>اختبار التوحيد ٢</h1>'+
+    '<p>المجموعة الثانية: ٥٠ سؤالاً جديداً من كتاب «التوحيد». اختر إجابة واحدة لكل سؤال، وسترى الشرح بعد كل إجابة.</p>'+
+    '<ul class="facts"><li><b>'+AR(Q.length)+'</b> سؤالاً</li><li><b>'+AR(LESSONS.length)+'</b> درساً</li>'+(b!==null?'<li>أفضل نتيجة <b>'+AR(b)+'</b> من '+AR(Q.length)+'</li>':'')+'</ul>'+
+  '</section>'+
+  '<div class="card"><h2 style="font-size:24px">الدروس التي يغطيها الاختبار</h2>'+
+  '<ul class="lessons">'+LESSONS.map(function(l,i){return '<li>'+AR(i+1)+'. '+esc(l)+'</li>'}).join("")+'</ul>'+
+  '<label class="opt-row" for="shuf"><input type="checkbox" id="shuf"'+(S.shuffle?' checked':'')+'> ترتيب عشوائي للأسئلة والخيارات</label>'+
+  '<div class="actions"><button class="btn" id="go">ابدأ الاختبار</button></div></div>';
+  document.getElementById("go").onclick=function(){S.shuffle=document.getElementById("shuf").checked;start(Q.map(function(_,i){return i}))};
+}
+
+function showQ(){
+  var qi=S.order[S.pos],q=Q[qi];
+  S.opts=buildOpts(qi);S.answered=false;S.picked=-1;
+  var pct=Math.round(S.pos/S.order.length*100);
+  var good=S.results.filter(function(r){return r.ok}).length;
+  app.innerHTML=
+  '<div class="top"><span>السؤال '+AR(S.pos+1)+' من '+AR(S.order.length)+'</span><span>الصحيحة: '+AR(good)+'</span></div>'+
+  '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="card">'+
+    '<span class="tag">الدرس '+AR(q[0])+' · '+esc(LESSONS[q[0]-1])+'</span>'+
+    '<p class="q">'+esc(q[1])+'</p>'+
+    '<div class="opts" id="opts">'+S.opts.map(function(o,i){return '<button class="o" data-i="'+i+'"><span class="n">'+['أ','ب','ج','د'][i]+'</span><span class="t">'+esc(o.t)+'</span></button>'}).join("")+'</div>'+
+    '<div id="fb"></div>'+
+  '</div>';
+  var btns=app.querySelectorAll(".o");
+  for(var i=0;i<btns.length;i++){btns[i].onclick=(function(i){return function(){pick(i)}})(i)}
+}
+
+function pick(i){
+  if(S.answered)return;
+  S.answered=true;S.picked=i;
+  var qi=S.order[S.pos],q=Q[qi],ok=S.opts[i].ok;
+  S.results.push({qi:qi,ok:ok,mine:S.opts[i].t});
+  var btns=app.querySelectorAll(".o");
+  for(var k=0;k<btns.length;k++){
+    btns[k].disabled=true;
+    if(S.opts[k].ok)btns[k].classList.add("ok");
+    else if(k===i)btns[k].classList.add("no");
+    else btns[k].classList.add("dim");
+  }
+  var last=S.pos===S.order.length-1;
+  document.getElementById("fb").innerHTML=
+    '<div class="fb '+(ok?'good':'bad')+'" role="status"><strong>'+(ok?'إجابة صحيحة':'إجابة غير صحيحة')+'</strong><p>'+(ok?'':'الإجابة الصحيحة: '+esc(q[2])+'. ')+esc(q[4])+'</p></div>'+
+    '<div class="actions"><button class="btn" id="next">'+(last?'عرض النتيجة':'السؤال التالي')+'</button></div>';
+  var nx=document.getElementById("next");nx.onclick=next;nx.focus({preventScroll:true});
+  nx.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+
+function next(){
+  if(S.pos<S.order.length-1){S.pos++;showQ();window.scrollTo(0,0)}else{result();window.scrollTo(0,0)}
+}
+
+function result(){
+  var total=S.results.length,good=S.results.filter(function(r){return r.ok}).length;
+  var wrong=S.results.filter(function(r){return !r.ok});
+  if(total===Q.length)saveBest(good);
+  var pct=Math.round(good/total*100);
+  var msg=pct>=90?"ممتاز، أتقنت المادة":pct>=75?"جيد جداً":pct>=60?"جيد، وتحتاج إلى مراجعة بعض الدروس":"راجع الدروس ثم أعد الاختبار";
+  app.innerHTML=
+  '<div class="card" style="text-align:center"><div class="muted">نتيجتك</div>'+
+  '<div class="score">'+AR(good)+' <small>من '+AR(total)+'</small></div>'+
+  '<h2 style="font-size:26px">'+msg+'</h2><div class="muted">'+AR(pct)+'٪</div>'+
+  '<div class="actions" style="justify-content:center">'+
+    '<button class="btn" id="again">إعادة الاختبار</button>'+
+    (wrong.length?'<button class="btn ghost" id="redo">أعد الأسئلة الخاطئة ('+AR(wrong.length)+')</button>':'')+
+    '<button class="btn ghost" id="homebtn">الصفحة الرئيسية</button>'+
+  '</div></div>'+
+  (wrong.length?'<h2 style="font-size:24px;margin:26px 0 10px">مراجعة الأسئلة الخاطئة</h2><ol class="review" style="list-style:none">'+
+    wrong.map(function(r){var q=Q[r.qi];return '<li><p class="rq">'+esc(q[1])+'</p><p class="mine">إجابتك: '+esc(r.mine)+'</p><p class="right">الصحيح: '+esc(q[2])+'</p><p class="src">الدرس '+AR(q[0])+' · '+esc(LESSONS[q[0]-1])+'</p></li>'}).join("")+'</ol>':'');
+  document.getElementById("again").onclick=function(){start(Q.map(function(_,i){return i}))};
+  var rd=document.getElementById("redo");if(rd)rd.onclick=function(){start(wrong.map(function(r){return r.qi}))};
+  document.getElementById("homebtn").onclick=function(){home();window.scrollTo(0,0)};
+}
+
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var btns=app.querySelectorAll(".o");
+  if(btns.length&&!S.answered&&/^[1-4]$/.test(e.key)){pick(parseInt(e.key,10)-1)}
+});
+home();
+</script>
+
+</body></html>
